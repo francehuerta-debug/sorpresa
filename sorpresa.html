@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Una Sorpresa para Ti 💝</title>
+<style>
+  :root{
+    --bg:#0e0f1a; --pink:#ff4d88; --pink-dark:#e33f78;
+    --gold:#ffc857; --white:#ffffff; --card:#1a1c2b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--white);
+    background: radial-gradient(1000px 700px at 50% 30%, #1b1d2e 0%, #0d0f1a 60%, #0a0b14 100%), var(--bg);
+    overflow:hidden;
+  }
+  .scene{position:relative; height:100%; width:100%; display:grid; place-items:center; padding:16px;}
+  /* Caja */
+  .gift-wrap{position:relative; width:min(340px,84vw); height:min(280px,64vw); cursor:pointer; user-select:none; transition:transform .25s ease;}
+  .gift-wrap:active{ transform:scale(.98); }
+  .box{position:absolute; inset:auto 0 0 0; margin:auto; width:100%; height:65%;
+       background:linear-gradient(180deg,#f7f7f7 0%,#ececec 100%); border-radius:16px;
+       box-shadow:0 20px 40px rgba(0,0,0,.35), inset 0 0 0 3px #ddd;}
+  .box::before{content:""; position:absolute; top:0; bottom:0; left:50%; width:18%; transform:translateX(-50%);
+       background:linear-gradient(180deg,var(--pink) 0%, var(--pink-dark) 100%);
+       box-shadow:inset 0 0 0 3px rgba(255,255,255,.35); border-radius:12px;}
+  .lid{position:absolute; inset:0 0 auto 0; margin:auto; width:108%; height:42%; left:-4%; right:-4%;
+       background:linear-gradient(180deg,#fff 0%,#efefef 100%); border-radius:18px;
+       box-shadow:0 12px 24px rgba(0,0,0,.35), inset 0 0 0 3px #e2e2e2;
+       transform-origin:50% 100%; transition:transform .8s cubic-bezier(.22,.75,.2,1), box-shadow .8s ease, filter .8s ease;}
+  .lid::before{content:""; position:absolute; left:0; right:0; top:50%; height:30%; transform:translateY(-50%);
+       background:linear-gradient(180deg,var(--pink) 0%, var(--pink-dark) 100%);
+       box-shadow:inset 0 0 0 3px rgba(255,255,255,.35); border-radius:14px;}
+  .bow{position:absolute; top:-18px; left:50%; transform:translateX(-50%); display:flex; gap:10px; align-items:center; z-index:2; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));}
+  .loop,.knot{background:linear-gradient(180deg,#ff79a6 0%, var(--pink) 60%, var(--pink-dark) 100%); border:2px solid rgba(255,255,255,.5);}
+  .loop{width:54px; height:34px; border-radius:40px 40px 10px 10px; transform:rotate(12deg);}
+  .loop.left{ transform:scaleX(-1) rotate(12deg); }
+  .knot{width:24px; height:24px; border-radius:8px;}
+  /* Mensaje */
+  .card{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .6s ease .2s, transform .6s ease .2s; transform:translateY(10px);}
+  .card-inner{max-width:min(720px, 92vw); background:linear-gradient(180deg,#22243a 0%, #17192a 100%); border:1px solid rgba(255,255,255,.12);
+              box-shadow:0 24px 60px rgba(0,0,0,.45); padding:26px 20px 20px; border-radius:16px; text-align:center;}
+  .card h2{margin:.2rem 0 .4rem; font-size:clamp(22px,4.2vw,28px); color:#ffd1e0; font-weight:800; letter-spacing:.3px;}
+  .card p{margin:.35rem 0; font-size:clamp(16px, 3.8vw, 18px); line-height:1.6; opacity:.95;}
+  .card .small{margin-top:.6rem; font-size:clamp(13px,3.2vw,14px); color:#d9d9d9; opacity:.9;}
+  .cta{margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  button{background:linear-gradient(180deg, var(--gold) 0%, #f1b23a 100%); color:#2b1d00; border:none; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,.35);}
+  button.secondary{background:linear-gradient(180deg,#2b2f4a 0%, #222642 100%); color:#f2f2f7; border:1px solid rgba(255,255,255,.16);}
+  /* Contador */
+  .counter{margin:14px auto 14px; padding:12px 14px; border-radius:14px; background:linear-gradient(180deg,#262947 0%, #1e2038 100%); border:1px solid rgba(255,255,255,.12); display:grid; gap:6px;}
+  .counter .tag{font-weight:900; color:#ffd1e0; letter-spacing:.3px; font-size:clamp(15px,3.8vw,17px);}
+  .counter .date,.counter .special{font-size:clamp(13px,3.4vw,14px); color:#dcdde7; opacity:.95;}
+  .counter .live{font-weight:800; color:#fff3d9; font-variant-numeric:tabular-nums; font-size:clamp(16px,3.8vw,18px);}
+  /* Galería estilo polaroid */
+  .gallery{
+    margin:8px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:12px;
+  }
+  .polaroid{
+    background:#f9f9f9; color:#333; border-radius:8px; padding:8px 8px 14px; width:min(220px, 42vw);
+    box-shadow:0 10px 18px rgba(0,0,0,.35);
+    transform:rotate(-1.2deg);
+  }
+  .polaroid:nth-child(2n){ transform:rotate(1.4deg); }
+  .polaroid:nth-child(3n){ transform:rotate(-2deg); }
+  .polaroid img{width:100%; height:auto; display:block; border-radius:6px; object-fit:cover;}
+  .polaroid .cap{margin-top:8px; font-size:13px; opacity:.8;}
+  .pd{margin-top:10px; font-style:italic; color:#ffe5f1;}
+  /* Estado abierto */
+  .opened .lid{transform:translateY(-120%) rotateX(58deg) scale(1.02); filter:brightness(1.02);}
+  .opened .card{opacity:1; transform:translateY(0); pointer-events:auto;}
+  /* Efectos */
+  .fx,.hearts{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
+  .piece{position:absolute; width:10px; height:16px; opacity:0; border-radius:2px; animation:fall 2.6s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-80vh) rotate(0deg); opacity:0;} 10%{opacity:1;} 100%{transform:translateY(60vh) rotate(540deg); opacity:0;}}
+  .heart{position:absolute; width:16px; height:16px; opacity:0; transform:translateY(20px) scale(.9); animation:float 2.8s ease-in-out forwards;}
+  @keyframes float{0%{transform:translateY(20px) scale(.9); opacity:0;} 10%{opacity:.9;} 100%{transform:translateY(-60vh) scale(1.4); opacity:0;}}
+  .fireworks{position:fixed; inset:0; pointer-events:none; mix-blend-mode:screen; opacity:0; transition:opacity .6s ease;}
+  .fireworks.show{opacity:1;}
+  canvas{display:block; width:100%; height:100%}
+  .foot{position:fixed; bottom:8px; left:50%; transform:translateX(-50%); font-size:12px; color:#b6b8c7; opacity:.8;}
+</style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="gift-wrap" id="gift" aria-label="Abrir sorpresa" title="Haz clic para abrir">
+      <div class="lid">
+        <div class="bow">
+          <div class="loop left"></div><div class="knot"></div><div class="loop"></div>
+        </div>
+      </div>
+      <div class="box"></div>
+    </div>
+
+    <!-- Mensaje -->
+    <div class="card" id="card" aria-live="polite">
+      <div class="card-inner">
+        <h2>Para ti, Alejandra 💖</h2>
+        <p>
+          Alejandra, desde que llegaste, la vida me late más bonito.<br>
+          Gracias por estos meses llenos de detalles, risas y amor. Eres mi casualidad favorita y mi lugar seguro.<br>
+          Me encantas con el alma y quiero seguir construyendo este “para siempre” a tu lado, pasito a pasito, día a día.<br>
+          <strong>¿Te quedas conmigo hoy, mañana y todos los días?</strong> ✨
+        </p>
+
+        <!-- Contador -->
+        <div class="counter" aria-live="polite">
+          <div class="tag">3 meses y contando…</div>
+          <div class="date">Desde: <strong id="specialDate">7 de noviembre de 2025</strong></div>
+          <div class="special">Fecha especial: <strong>9 de febrero de 2026</strong></div>
+          <div class="live" id="liveCounter">0 días 00:00:00</div>
+        </div>
+
+        <!-- Galería Polaroid (tu imagen) -->
+        <div class="gallery" id="gallery">
+          <!-- Foto principal -->
+          <figure class="polaroid">
+            <img src="Foto mi amor.png" alt="Recuerdo especial">
+            <figcaption class="cap">Nuestro momento favorito 💞</figcaption>
+          </figure>
+
+          <!-- (Opcional) Más fotos: duplica este bloque y cambia el src/caption
+          <figure class="polaroid">
+            <img src="foto2.jpg" alt="Otro lindo recuerdo">
+            <figcaption class="cap">Tú y yo, siempre.</figcaption>
+          </figure>
+          -->
+        </div>
+
+        <p class="pd">P. D.: Amé tu regalo. ✨</p>
+
+        <p class="small">Con todo mi cariño, hoy y siempre.</p>
+        <div class="cta">
+          <button id="moreBtn">Otra sorpresita ✨</button>
+          <button id="soundBtn" class="secondary" aria-pressed="false">⏸️ Pausar canción</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Capas de efectos -->
+    <div class="fx" id="confetti"></div>
+    <div class="hearts" id="hearts"></div>
+
+    <!-- Fuegos artificiales -->
+    <div class="fireworks" id="fw">
+      <canvas id="fwCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Audio MP3 propio (autoplay + loop). Inicia muted para maximizar compatibilidad de autoplay en móvil -->
+  <audio id="bgm" src="micancion.mp3" preload="auto" autoplay loop playsinline></audio>
+
+<script>
+/* === Utilidades === */
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pad=n=>String(n).padStart(2,'0');
+
+/* === Elementos === */
+const gift=document.getElementById('gift');
+const card=document.getElementById('card');
+const confettiLayer=document.getElementById('confetti');
+const heartsLayer=document.getElementById('hearts');
+const fwWrap=document.getElementById('fw');
+const moreBtn=document.getElementById('moreBtn');
+const soundBtn=document.getElementById('soundBtn');
+const liveCounter=document.getElementById('liveCounter');
+const audio=document.getElementById('bgm');
+
+/* === Contador desde 07-11-2025 === */
+document.getElementById('specialDate').textContent='7 de noviembre de 2025';
+const startDate=new Date('2025-11-07T00:00:00');
+function updateLiveCounter(){
+  let ms=Date.now()-startDate.getTime(); if(ms<0) ms=0;
+  const d=Math.floor(ms/86400000); ms%=86400000;
+  const h=Math.floor(ms/3600000); ms%=3600000;
+  const m=Math.floor(ms/60000); ms%=60000;
+  const s=Math.floor(ms/1000);
+  liveCounter.textContent=`${d} días ${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+updateLiveCounter(); setInterval(updateLiveCounter,1000);
+
+/* === AUDIO: autoplay realista ===
+   - Arranca muted (para que el navegador permita autoplay).
+   - En cuanto detectamos el primer gesto (clic/tecla/toque) o apertura de la caja, desmuteamos con fade-in.
+*/
+audio.volume = 0.0;       // comienza silencioso (haremos fade-in)
+audio.muted  = true;      // muted al inicio para mayor probabilidad de autoplay
+let audioOn  = false;
+let unlocked = false;
+let fadeTimer=null;
+
+function fadeTo(volTarget=0.9, ms=800){
+  if(fadeTimer) cancelAnimationFrame(fadeTimer);
+  const start=audio.volume;
+  const diff=volTarget-start;
+  const t0=performance.now();
+  function step(t){
+    const p=Math.min(1,(t-t0)/ms);
+    audio.volume = Math.max(0, Math.min(1, start + diff*p));
+    if(p<1) fadeTimer=requestAnimationFrame(step);
+  }
+  fadeTimer=requestAnimationFrame(step);
+}
+
+function ensurePlay(){
+  // Intenta reproducir; si ya está sonando, no hace nada
+  audio.play().then(()=>{
+    audioOn = true;
+  }).catch(()=>{ /* si falla, esperaremos al próximo gesto */ });
+}
+
+function unlockAndFadeIn(){
+  if(unlocked) return;
+  unlocked = true;
+  audio.muted = false;        // desmutea después del gesto
+  ensurePlay();
+  audioOn = true;
+  fadeTo(0.9, 900);
+  soundBtn.textContent="⏸️ Pausar canción";
+  soundBtn.setAttribute('aria-pressed','true');
+}
+
+/* Intentos tempranos de autoplay al cargar (algunos navegadores lo permiten si muted) */
+document.addEventListener('DOMContentLoaded', ()=>{
+  ensurePlay();
+});
+
+/* Desbloqueo por cualquier gesto del usuario */
+['click','touchstart','keydown'].forEach(ev=>{
+  window.addEventListener(ev, unlockAndFadeIn, {once:true, passive:true});
+});
+
+/* Botón música */
+function pauseAudio(){
+  fadeTo(0.0,400);
+  setTimeout(()=>{ audio.pause(); },420);
+  audioOn=false;
+  soundBtn.textContent="▶️ Reproducir canción";
+  soundBtn.setAttribute('aria-pressed','false');
+}
+function playAudioManual(){
+  unlockAndFadeIn(); // asegura desmuteo + play
+}
+soundBtn.addEventListener('click', ()=>{
+  if(audioOn){ pauseAudio(); } else { playAudioManual(); }
+});
+
+/* === Abrir caja al clic === */
+let opened=false;
+gift.addEventListener('click', ()=>{
+  if(opened) return;
+  opened=true;
+  document.body.classList.add('opened');
+
+  // Reforzar música al abrir la caja (gesto válido)
+  unlockAndFadeIn();
+
+  // Efectos
+  burstConfetti();
+  popHearts();
+
+  // Enfocar el mensaje
+  setTimeout(()=> card.scrollIntoView({behavior:'smooth', block:'center'}), 300);
+});
+
+/* === Confetti === */
+function burstConfetti(){
+  const colors=['#ffd166','#ef476f','#06d6a0','#118ab2','#8338ec','#ff006e'];
+  const pieces=120;
+  for(let i=0;i<pieces;i++){
+    const el=document.createElement('div');
+    el.className='piece';
+    el.style.background=pick(colors);
+    el.style.left=rand(5,95)+'%';
+    el.style.top=rand(-10, 10)+'%';
+    el.style.transform=`translateY(${rand(-100,-60)}vh) rotate(${rand(0,360)}deg)`;
+    el.style.animationDelay=(Math.random()*0.35)+'s';
+    el.style.animationDuration=(rand(1.8,3.2))+'s';
+    el.style.width=rand(6,12)+'px';
+    el.style.height=rand(10,20)+'px';
+    confettiLayer.appendChild(el);
+    setTimeout(()=> el.remove(), 3400);
+  }
+}
+
+/* === Corazones === */
+function svgHeart(color='#ff6b8b'){
+  const size=18;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.innerHTML=`<path fill="${color}" d="M12 21s-5.6-3.66-8.4-6.46C1.7 12.64 1 10.9 1 9.1 1 6.35 3.24 4 6.05 4c1.66 0 3.2.82 4.14 2.11C11.75 4.82 13.29 4 14.95 4 17.76 4 20 6.35 20 9.1c0 1.8-.7 3.54-2.6 5.44C17.6 17.34 12 21 12 21z"/>`;
+  return svg;
+}
+function popHearts(){
+  const colors=['#ff6b8b','#ff85a1','#ffa3b6','#ffd1e0','#ffc2d4'];
+  for(let i=0;i<36;i++){
+    const h=svgHeart(pick(colors));
+    h.classList.add('heart');
+    h.style.left=rand(8,92)+'%';
+    h.style.bottom='10%';
+    h.style.opacity=0;
+    h.style.animationDelay=(Math.random()*0.6)+'s';
+    h.style.animationDuration=(rand(2.2,3.4))+'s';
+    heartsLayer.appendChild(h);
+    setTimeout(()=> h.remove(), 3600);
+  }
+}
+
+/* === Fuegos artificiales (canvas) === */
+(function fireworksSetup(){
+  const canvas=document.getElementById('fwCanvas'), ctx=canvas.getContext('2d');
+  let W,H,raf,shots=[]; const dpr=Math.min(window.devicePixelRatio||1,2);
+  function resize(){
+    W=canvas.width=Math.floor(window.innerWidth*dpr);
+    H=canvas.height=Math.floor(window.innerHeight*dpr);
+    canvas.style.width=window.innerWidth+'px';
+    canvas.style.height=window.innerHeight+'px';
+  }
+  resize(); window.addEventListener('resize',resize);
+
+  function spawn(){
+    const colors=['#ffb703','#ffd166','#fb5607','#8338ec','#3a86ff','#ff006e','#06d6a0'];
+    const x=Math.random()*W, y=Math.random()*H*0.5 + H*0.1;
+    const n=Math.floor(rand(40,70));
+    const parts=[];
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, sp=rand(1,3.6);
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:pick(colors),size:rand(1,2.4)});
+    }
+    shots.push({parts});
+  }
+
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    if(Math.random()<0.08) spawn();
+    for(let s=shots.length-1; s>=0; s--){
+      const shot=shots[s];
+      for(let i=shot.parts.length-1; i>=0; i--){
+        const p=shot.parts[i];
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.02; p.alpha*=0.985;
+        ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.size*Math.min(window.devicePixelRatio||1,2),0,Math.PI*2); ctx.fill();
+        if(p.alpha<0.05) shot.parts.splice(i,1);
+      }
+      if(shot.parts.length===0) shots.splice(s,1);
+    }
+    ctx.globalAlpha=1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Toggle desde el mismo botón
+  let visible=false;
+  moreBtn.addEventListener('click',()=>{
+    visible=!visible;
+    document.querySelector('.fireworks').classList.toggle('show',visible);
+    moreBtn.textContent = visible ? "Ocultar sorpresita ✨" : "Otra sorpresita ✨";
+  });
+})();
+
+/* Accesibilidad */
+gift.setAttribute('tabindex','0');
+gift.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); gift.click(); }});
+</script>
+
+<footer class="foot">Hecho con 💗 de tú Césarito, quien te quiere Muchito</footer>
+</body>
+</html>
